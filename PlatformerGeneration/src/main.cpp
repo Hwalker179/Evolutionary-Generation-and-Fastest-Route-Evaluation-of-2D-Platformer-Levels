@@ -1,5 +1,6 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include "Level.h"
 
 int main(int argc, char* argv[])
 {
@@ -13,8 +14,8 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    SDL_FRect box{ 50, 50, 700, 700 };
-    SDL_FRect platform{ 100, 600, 120, 20 };
+    Level level = makeTestLevel();
+    const float offset = 50.0f;
     bool running = true;
 
     while (running)
@@ -27,9 +28,26 @@ int main(int argc, char* argv[])
 
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
         SDL_RenderClear(renderer);
+
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_FRect box{ offset, offset, level.size, level.size };
         SDL_RenderRect(renderer, &box);
-        SDL_RenderFillRect(renderer, &platform);
+
+        for (const Platform& p : level.platforms)
+        {
+            SDL_FRect r{ offset + p.x, offset + p.y, p.w, p.h };
+            SDL_RenderFillRect(renderer, &r);
+        }
+        //start point drawing
+        SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
+        SDL_FRect s{ offset + level.start.x - 5, offset + level.start.y - 10, 10, 10 };
+        SDL_RenderFillRect(renderer, &s);
+
+        //end point drawing
+        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+        SDL_FRect f{ offset + level.finish.x - 5, offset + level.finish.y - 10, 10, 10 };
+        SDL_RenderFillRect(renderer, &f);
+
         SDL_RenderPresent(renderer);
         SDL_Delay(16);
     }
